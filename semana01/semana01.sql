@@ -20,6 +20,10 @@
 --     CONTROL: 1000 filas; la primera es ACADEMY DINOSAUR | English.
 --     EXTRA: ¿cuántas películas NO están en inglés? (debería darte 415)
 -- Tu respuesta:
+select f.film_id, l.language_id, f.title,l."name"
+from film f
+join language l on l.language_id= f.language_id;
+
 
 
 
