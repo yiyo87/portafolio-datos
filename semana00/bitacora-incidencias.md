@@ -2,6 +2,43 @@
 
 Registro de los problemas que aparecen al trabajar en el proyecto: qué pasó, por qué pasó, cómo se diagnosticó y cómo se resolvió. Sirve para aprender el método de diagnóstico, no solo la solución.
 
+## Sesión 2026-12-23 · Semana 1 (PC Windows + laptop Debian)
+
+**Avance**
+- GitHub (`yiyo87/portafolio-datos`) quedó como fuente oficial del proyecto; PC y laptop se sincronizan con `git pull` / `git push`.
+- Nueva guía `CONFIGURAR-OTRO-EQUIPO.md` (Windows y Debian) y materiales de la semana 1 subidos al repo.
+- Laptop con Debian configurada desde cero: Docker Engine, DBeaver, `gh`, repo clonado y verificación de Pagila y Northwind correcta.
+- Semana 1: ejercicios 01 (con extra: 415 películas no inglesas), 02, 03, 04 y 05 resueltos y comentados.
+
+**Problemas y soluciones**
+
+| Problema | Causa | Solución |
+| --- | --- | --- |
+| La guía pedía WSL 2, pero la laptop es Debian | En Linux Docker corre nativo | Docker Engine desde el repositorio oficial de Docker, sin Docker Desktop |
+| `failed to connect to the docker API ... no such file or directory` | El servicio de Docker no estaba corriendo | `sudo systemctl enable --now docker.socket docker.service` |
+| `.env` con `cambia_esta_clave` | No se editó antes del primer arranque | Editar `.env`, luego `docker compose down -v` y `docker compose up -d` |
+| Script de carga sin permiso de ejecución (prevenido) | En Git estaba como 644; en Linux el entrypoint lo habría hecho `source` | `git update-index --chmod=+x docker/init/01-cargar-bases.sh` |
+| "No active connection" en DBeaver (laptop) | Script nuevo sin conexión asociada (`<none>`) | Ctrl+9 para la conexión y Ctrl+0 para la base |
+| Editor de DBeaver ilegible (fondo oscuro, texto oscuro) | Tema del escritorio mezclado con los colores del tema claro | Preferences → Appearance → Theme Light (o Dark completo) |
+| Commits con correo mal escrito (`gmial.com`) | Error de tipeo en `git config` del PC | `git config --global user.email` con el correo correcto |
+
+**Lecciones de SQL de la sesión**
+- El `;` termina la consulta: va una sola vez, al final. Uno antes del `ORDER BY` deja la última línea suelta y da error de sintaxis.
+- Cada `JOIN` necesita su `ON` con la columna puente; casi siempre es `<tabla_destino>_id`.
+- El `WHERE` va después de los `JOIN` y antes de `GROUP BY` / `ORDER BY`. Filtrar en la columna correcta: Chile es un `country`, no una `city`.
+- `count(*)` cuenta filas; `sum(columna)` suma valores y necesita una columna. `SUM(*)` no existe.
+- No sumar identificadores: `SUM(payment_id)` suma números de folio (1.600 millones); el dinero está en `amount`, de tipo numeric(5,2).
+- Unir `payment` con `rental` por `customer_id` multiplica filas (cada pago × cada arriendo del cliente). El puente correcto es `rental_id`.
+- Con `count` o `sum` junto a otras columnas hay que usar `GROUP BY`; "las 10 más" se resuelve con `ORDER BY ... DESC` y `LIMIT 10`.
+
+**Pendientes**
+- Ejercicio 05: escribir la explicación. Opcional: quitar el JOIN a `store`, porque `inventory` ya tiene `store_id`.
+- Ejercicio 04: ajustar la primera línea de la explicación (se agrupa por título y se ordena por el conteo).
+- Seguir con la guía (secciones 4 a 6) y el bloque B (ejercicios 06 a 09: LEFT JOIN y anti-join).
+- Opcional: limitar PostgreSQL a `127.0.0.1` para que no quede expuesto en redes WiFi públicas.
+
+---
+
 ## Sesión 2026-10-13 · Semana 0
 
 **Avance**

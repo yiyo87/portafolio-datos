@@ -19,39 +19,91 @@
 --     PISTA: film.language_id -> language.
 --     CONTROL: 1000 filas; la primera es ACADEMY DINOSAUR | English.
 --     EXTRA: ¿cuántas películas NO están en inglés? (debería darte 415)
+--		en este caso lo que me di cuenta que antes no lo sabia era lo del orden 
+-- 		dentro del selecto van las columnas que quieres mostrar
+--  	juego la tabla raiz de donde quieres mostrar en este caso es como saca la informacion
+--		desde la tabla film y para eso tambien utiliza la informacion de la tabla
+--		languaje con la condicion de que language_id de la tabla language sea
+-- 		igual al language_id de la tabla film
+-- 		para terminar ordenandolo por titulo o en este caso alfabeticamente
+--		tambien entendi que el ; es para el final de la consulta
 -- Tu respuesta:
-select f.film_id, l.language_id, f.title,l."name"
+select f.title,l.name
 from film f
-join language l on l.language_id= f.language_id;
+join language l on l.language_id= f.language_id
+order by f.title;
 
-
-
+-- en este caso se uso el count para poder contar todo lo de las  tablas
+-- tanto para film f como tambien language y se uso la misma condicion 
+-- join language l on l.language_id= f.language_id
+select count(*)
+from film f
+join language l on l.language_id= f.language_id
+where l.name <> 'English'; 
 
 -- 02. Clientes que viven en Chile: nombre, apellido y ciudad.
 --     PISTA: customer -> address -> city -> country. Son 3 JOINs.
 --     CONTROL: 3 filas (ciudades: Antofagasta, Coquimbo, Rancagua).
 -- Tu respuesta:
-
+select c.first_name, c.last_name, c2.city  
+from customer c
+join address a on a.address_id = c.address_id
+join city c2 on c2.city_id = a.city_id
+join country c3 on c3.country_id = c2.country_id 
+where c3.country = 'Chile';
+-- "EXPLICACION DEL EJERCICIO"
+-- select con las columnas primer nombre, apellido y ciudad
+-- desde la tabla de cliente hacemos match entre direcion, ciudad y pais 
+-- con las columnas que tengan similitud de _id
+-- se selecciona en este caso solo los clientes esten en chile con el where
+-- las condiciones en este caso siempre se hace apuntando a la columna que se compartan entre tablas
 
 
 -- 03. Actores que participan en la película 'ACADEMY DINOSAUR'.
 --     PISTA: actor -> film_actor -> film. Los títulos están en MAYÚSCULAS.
 --     CONTROL: 10 actores.
 -- Tu respuesta:
-
+-- "EXPLICACION DEL EJERCICIO"
+select a.first_name, a.last_name, f. title 
+from actor a
+join film_actor fa  on fa.actor_id =a.actor_id
+join film f on f.film_id = fa.film_id
+where f.title ='ACADEMY DINOSAUR';
+-- unn poco mas acostumbrado al hecho de el orden en que se hacen la conexiones
+-- y lo que se quiere mostrar donde si se tiene que tener claro de donde 
+-- obtengo esa informacion
 
 
 -- 04. Las 10 películas más arrendadas: título y número de arriendos.
 --     PISTA: rental no tiene film_id; pasa por inventory.
 --     CONTROL: la primera es CAT CONEHEADS con 123 arriendos.
 -- Tu respuesta:
-
+-- "EXPLICACION DEL EJERCICIO"
+select f.title, count(*)
+from film f
+join inventory i on i.film_id = f.film_id
+join rental r on r.inventory_id = i.inventory_id
+group by f.title
+order by count(*) desc 
+limit 10;
+-- en este caso se tenia que ordenar tanto por titulo de la pelicula como
+-- por numero de arriendos 
+-- agrupamos por titulo
+-- y ordenamos por el conteo desc con un limete de 10
 
 
 -- 05. Ingresos totales por tienda (según la tienda de la copia arrendada).
 --     PISTA: payment -> rental -> inventory (store_id).
 --     CONTROL: 2 filas; tienda 1 = 85.765,04 y tienda 2 = 85.197,35.
 -- Tu respuesta:
+-- "EXPLICACION DEL EJERCICIO"
+select s.store_id, SUM(p.amount)
+from payment p
+join rental r on r.rental_id =p.rental_id
+join inventory i on i.inventory_id =r.inventory_id
+join store s on s.store_id = i.store_id
+group by s.store_id
+order by SUM(p.amount);
 
 
 
