@@ -2,6 +2,48 @@
 
 Registro de los problemas que aparecen al trabajar en el proyecto: qué pasó, por qué pasó, cómo se diagnosticó y cómo se resolvió. Sirve para aprender el método de diagnóstico, no solo la solución.
 
+## Sesión 2026-12-25 · Semana 1 (PC Windows)
+
+**Avance**
+- Ejercicio 05 mejorado: se quitó el JOIN a `store`, porque `inventory` ya tiene `store_id`.
+- Bloque B completo (06 a 09: LEFT JOIN y anti-join) y bloque C completo (10: self join; 11: FULL JOIN con subconsultas y CASE).
+- Semana 1: 11 de 20 ejercicios resueltos y comentados.
+
+**Problemas y soluciones**
+
+| Problema | Causa | Solución |
+| --- | --- | --- |
+| No se entendía para qué sirve el LEFT JOIN | Concepto nuevo | Comparar en Northwind INNER (830 filas) vs LEFT (832) y ver las 2 filas con `NULL` |
+| El JOIN a `store` parecía necesario para mostrar la tienda | No se veía que `inventory` ya tiene `store_id` | `SELECT * FROM inventory LIMIT 5` y comparar `i.store_id` con `s.store_id`: son el mismo valor |
+| Ej. 08 devolvía 749 filas con `count = 1` | `GROUP BY r.rental_id` crea un grupo por arriendo | Quitar las columnas y el `GROUP BY`: `count(*)` solo da un total |
+| Ej. 09 con error de sintaxis | `in null` en vez de `is null` | `IS NULL` (`IN` es para listas y `= NULL` nunca es verdadero) |
+| Ej. 10 emparejaba a cada actor consigo mismo | `ON a2.actor_id = a.actor_id` es la diagonal | `ON` con apellido igual `AND a.actor_id < a2.actor_id` (416 → 216 → 108) |
+| Ej. 11: `b.film_id` "no existe" | El `AS anio2025` dentro de la subconsulta renombró la columna | Usar el nombre nuevo afuera, o no renombrar adentro |
+| Ej. 11: error con un `)` de más | Paréntesis sin pareja después del `ON` | Cada subconsulta se cierra sola: `( ... ) a` |
+| Ej. 11: etiquetas del CASE invertidas (sin error visible) | Confusión sobre qué lista es `a` y cuál `b` | `a` = 2024; si `a` viene `NULL`, la película es "solo 2025" |
+
+**Lecciones de SQL de la sesión**
+- `LEFT JOIN` conserva todo lo de la tabla del `FROM`; lo que no tiene pareja viene con `NULL`. `LEFT JOIN` + `WHERE ... IS NULL` = "los que no tienen" (anti-join).
+- Si una tabla ya trae la columna que necesitas, no hace falta unir con la tabla "dueña" de ese dato.
+- `count(*)` sin `GROUP BY` da un total; con `GROUP BY` da un número por grupo.
+- DBeaver muestra solo las primeras 200 filas ("200 row(s) fetched"): para saber "cuántos", usar `count(*)`.
+- Self join: la misma tabla dos veces con alias distintos. `<>` quita la diagonal; `<` quita además los pares repetidos.
+- `DISTINCT` deja cada valor una vez; `count(DISTINCT col)` cuenta valores distintos.
+- Una subconsulta en el `FROM` necesita alias, y afuera solo se ven sus columnas con el nombre que salen (los alias internos como `i` o `r` no existen afuera).
+- `CASE WHEN ... THEN ... ELSE ... END AS etiqueta` y `GROUP BY etiqueta` sirven para clasificar y contar. Un CASE invertido no da error: siempre comparar con un valor esperado.
+
+**Retroalimentación sobre el material**
+- El ejercicio 11 resultó demasiado difícil para la semana 1: combina subconsultas, `DISTINCT`, FULL JOIN y CASE, y la guía no traía un ejemplo de FULL JOIN.
+- Se pidió un "recetario": qué patrón de SQL usar según el tipo de pregunta, para tener una forma clara de llegar al resultado.
+
+**Pendientes**
+- Bloque D (12 a 16: GROUP BY) y bloque E (17 a 20: HAVING).
+- Opcional: la reflexión de NOT EXISTS del ejercicio 09.
+- Crear el recetario de patrones SQL y agregar el ejemplo de FULL JOIN a la guía de la semana 1.
+- Opcional: limitar PostgreSQL a `127.0.0.1`.
+
+---
+
 ## Sesión 2026-12-23 · Semana 1 (PC Windows + laptop Debian)
 
 **Avance**
